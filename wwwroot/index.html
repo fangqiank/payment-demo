@@ -19,6 +19,7 @@
   .st-Refunded { color: #8250df; } .st-Processing { color: #9a6700; }
   .st-Compensated { color: #0969da; } .st-Compensating { color: #bf8700; }
   .st-CompFailed { color: #cf222e; font-weight: 700; text-decoration: underline; }
+  .over { background: #ffebe9; color: #cf222e; border-radius: 6px; padding: 0 6px; font-size: .8rem; font-weight: 600; }
   #result, #reconcile-out { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: .85rem; }
 </style>
 </head>
@@ -39,12 +40,12 @@
 
 <fieldset>
   <legend>订单</legend>
-  <table id="orders"><thead><tr><th>单号</th><th>类型</th><th>金额</th><th>渠道</th><th>状态</th></tr></thead><tbody></tbody></table>
+  <table id="orders"><thead><tr><th>单号</th><th>类型</th><th>金额</th><th>渠道</th><th>状态</th><th>补偿次数</th></tr></thead><tbody></tbody></table>
 </fieldset>
 
 <fieldset>
   <legend>待补偿（后台每 10s 准实时对账自动标记）</legend>
-  <table id="comp"><thead><tr><th>单号</th><th>金额</th><th>渠道</th><th>状态</th></tr></thead><tbody></tbody></table>
+  <table id="comp"><thead><tr><th>单号</th><th>金额</th><th>渠道</th><th>状态</th><th>已试次数</th></tr></thead><tbody></tbody></table>
 </fieldset>
 
 <fieldset>
@@ -79,11 +80,12 @@ async function refresh() {
   const row = (cells, st) => `<tr>${cells.map(c => `<td class="${st ?? ''}">${c}</td>`).join('')}</tr>`;
   const orders = await (await fetch('/orders')).json();
   $('orders').tBodies[0].innerHTML = orders.map(o =>
-    row([o.bizNo, o.type, fmt(o.amount), o.channel, o.status], 'st-' + o.status)).join('');
+    row([o.bizNo, o.type, fmt(o.amount), o.channel, o.status, o.compAttempts || ''], 'st-' + o.status)).join('');
   const comp = await (await fetch('/compensation')).json();
-  $('comp').tBodies[0].innerHTML = comp.length ? comp.map(o =>
-    row([o.bizNo, fmt(o.amount), o.channel, o.status], 'st-' + o.status)).join('')
-    : row(['（空）', '', '', '']);
+  $('comp').tBodies[0].innerHTML = comp.length ? comp.map(o => {
+    const st = o.status === 'CompFailed' ? `<span class="over">已超限 · 转人工</span>` : o.status;
+    return row([o.bizNo, fmt(o.amount), o.channel, st, o.compAttempts], o.status === 'CompFailed' ? 'st-CompFailed' : 'st-' + o.status);
+  }).join('') : row(['（空）', '', '', '', '']);
   const ledger = await (await fetch('/ledger')).json();
   $('ledger').tBodies[0].innerHTML = ledger.length ? ledger.map(e =>
     row([e.bizNo, e.type, fmt(e.amount), new Date(e.time).toLocaleTimeString('zh-CN')])).join('')

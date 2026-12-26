@@ -38,8 +38,9 @@ app.MapGet("/ledger", () => db.GetLedger());
 // 对账：body 传渠道侧账单 {"BIZ-xxx": 金额}（也可等后台任务每 10s 自动跑）
 app.MapPost("/reconcile", (Dictionary<string, decimal> channelBill) => core.Reconcile(channelBill));
 
-// 待补偿单列表
-app.MapGet("/compensation", (Db db) => db.GetAllOrders(PayStatus.PendingComp));
+// 待补偿单列表（含超限 CompFailed 单，前端标注转人工）
+app.MapGet("/compensation", (Db db) =>
+    db.GetAllOrders(PayStatus.PendingComp).Concat(db.GetAllOrders(PayStatus.CompFailed)));
 
 // 手动触发一轮补偿（多实例幂等验证：并发调用只有一个实例抢到每张单）
 app.MapPost("/compensate", async (PaymentCore core) => await core.CompensatePending());
