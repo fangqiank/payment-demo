@@ -33,6 +33,7 @@
   <label>渠道 <select id="channel"><option value="wechat">微信</option><option value="alipay">支付宝</option></select></label>
   <button onclick="pay()">支付</button>
   <button onclick="refund(document.getElementById('bizNo').value)">按单号退款</button>
+  <button onclick="replayComp(document.getElementById('bizNo').value)">重放补偿（CompFailed 单）</button>
   <pre id="result"></pre>
 </fieldset>
 
@@ -72,6 +73,7 @@ const pay = () => api('/pay', {
 });
 
 const refund = bizNo => bizNo && api(`/refund/${encodeURIComponent(bizNo)}`, { method: 'POST' });
+const replayComp = bizNo => bizNo && api(`/compensate/${encodeURIComponent(bizNo)}`, { method: 'POST' });
 
 async function refresh() {
   const row = (cells, st) => `<tr>${cells.map(c => `<td class="${st ?? ''}">${c}</td>`).join('')}</tr>`;

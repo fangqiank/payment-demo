@@ -4,6 +4,8 @@
 
 ![架构图](payment-architecture.svg)
 
+**[payment-demo 支付系统架构（在线交互版）](https://fangqiank.github.io/payment-demo/architecture.html)** — 可点击节点跳转 GitHub 源码对应行，含补偿状态机说明。
+
 > SVG 动画需在浏览器中直接打开文件查看（GitHub 静态渲染不含动画）。
 
 ## 技术栈
