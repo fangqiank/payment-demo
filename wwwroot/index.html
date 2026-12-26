@@ -49,6 +49,12 @@
 </fieldset>
 
 <fieldset>
+  <legend>手动对账（本地 Orders vs 模拟渠道账单，与后台任务同一逻辑）</legend>
+  <button onclick="reconcileNow()">立即对账</button>
+  <pre id="reconcile-out"></pre>
+</fieldset>
+
+<fieldset>
   <legend>资金流水</legend>
   <table id="ledger"><thead><tr><th>单号</th><th>类型</th><th>金额</th><th>时间</th></tr></thead><tbody></tbody></table>
 </fieldset>
@@ -75,6 +81,19 @@ const pay = () => api('/pay', {
 
 const refund = bizNo => bizNo && api(`/refund/${encodeURIComponent(bizNo)}`, { method: 'POST' });
 const replayComp = bizNo => bizNo && api(`/compensate/${encodeURIComponent(bizNo)}`, { method: 'POST' });
+
+async function reconcileNow() {
+  // 渠道账单规则与 MockChannelBillSource 一致：拿到渠道交易号的单视为渠道已扣款
+  const orders = await (await fetch('/orders')).json();
+  const bill = Object.fromEntries(orders.filter(o => o.channelTradeNo).map(o => [o.bizNo, o.amount]));
+  const r = await fetch('/reconcile', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(bill),
+  });
+  const findings = await r.json();
+  $('reconcile-out').textContent = `HTTP ${r.status}\n` +
+    (Array.isArray(findings) && findings.length ? findings.join('\n') : '（无发现）');
+  refresh();
+}
 
 async function refresh() {
   const row = (cells, st) => `<tr>${cells.map(c => `<td class="${st ?? ''}">${c}</td>`).join('')}</tr>`;
