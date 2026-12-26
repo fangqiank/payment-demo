@@ -1,0 +1,11 @@
+# .NET
+**/bin/
+**/obj/
+*.user
+.vs/
+
+# 本地数据与密钥
+*.db
+*.db-*
+.env*
+CLAUDE.md
